@@ -1,0 +1,530 @@
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>العجلة والإعلانات - Tower TON</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: #ffd700;
+        }
+
+        .header p {
+            color: #ccc;
+            font-size: 14px;
+        }
+
+        /* تصميم العجلة */
+        .wheel-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 30px;
+        }
+
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 0deg,
+                #ff6b6b 0deg 30deg,
+                #4ecdc4 30deg 60deg,
+                #45b7d1 60deg 90deg,
+                #96ceb4 90deg 120deg,
+                #feca57 120deg 150deg,
+                #ff9ff3 150deg 180deg,
+                #54a0ff 180deg 210deg,
+                #5f27cd 210deg 240deg,
+                #00d2d3 240deg 270deg,
+                #ff9f43 270deg 300deg,
+                #10ac84 300deg 330deg,
+                #ee5a24 330deg 360deg
+            );
+            position: relative;
+            transition: transform 3s cubic-bezier(0.2, 0.8, 0.3, 1);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .wheel.spinning {
+            transform: rotate(3600deg);
+        }
+
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: #1a1a2e;
+            border-radius: 50%;
+            border: 4px solid #ffd700;
+            z-index: 2;
+        }
+
+        .pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 40px;
+            background: #ffd700;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            z-index: 3;
+        }
+
+        /* أزرار التحكم */
+        .controls {
+            margin-bottom: 30px;
+        }
+
+        .spin-btn {
+            background: linear-gradient(45deg, #ffd700, #ff6b00);
+            color: #1a1a2e;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .spin-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .spin-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .tickets {
+            font-size: 16px;
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+
+        /* قسم الإعلانات */
+        .ads-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .ads-section h2 {
+            color: #ffd700;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .ad-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .ad-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(102, 126, 234, 0.5);
+        }
+
+        .ad-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .progress {
+            margin-top: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(45deg, #ffd700, #ff6b00);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 12px;
+            margin-top: 5px;
+            color: #ccc;
+        }
+
+        /* النتائج */
+        .result {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result h3 {
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+
+        .reward {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4ecdc4;
+            margin: 10px 0;
+        }
+
+        .claim-btn {
+            background: linear-gradient(45deg, #00b894, #00a085);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes confetti {
+            0% { transform: translateY(0) rotate(0); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #ffd700;
+            opacity: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎡 عجلة الحظ</h1>
+            <p>ادور على العجلة واربح جوائز رائعة!</p>
+        </div>
+
+        <div class="wheel-container">
+            <div class="pointer"></div>
+            <div class="wheel" id="wheel">
+                <div class="wheel-center"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="tickets" id="tickets">التذاكر المتاحة: <span id="ticketCount">3</span></div>
+            <button class="spin-btn" id="spinBtn" onclick="spinWheel()">ادور العجلة! 🎡</button>
+        </div>
+
+        <div class="ads-section">
+            <h2>🎬 اكسب تذاكر مجانية</h2>
+            <p style="font-size: 14px; color: #ccc; margin-bottom: 15px;">
+                شاهد الإعلانات لاكتساب تذاكر إضافية للعجلة
+            </p>
+            
+            <button class="ad-btn" id="watchAdBtn" onclick="watchAd()">
+                👁️ شاهد إعلان (+1 تذكرة)
+            </button>
+            
+            <button class="ad-btn" id="bonusAdBtn" onclick="watchBonusAd()">
+                ⚡ تسريع المفاتيح (+5%)
+            </button>
+
+            <div class="progress">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="progress-text" id="progressText">
+                اليوم: 0/10 إعلان - استمر لتحصل على تذكرة مجانية!
+            </div>
+        </div>
+
+        <div class="result" id="result">
+            <h3>🎉 مبروك!</h3>
+            <p>لقد ربحت:</p>
+            <div class="reward" id="rewardText">10 مفاتيح 🔑</div>
+            <button class="claim-btn" onclick="claimReward()">احصل على الجائزة</button>
+        </div>
+    </div>
+
+    <script>
+        // بيانات العجلة والجوائز
+        const wheelSegments = [
+            { name: "طاقة 50%", type: "energy", value: 50, color: "#ff6b6b" },
+            { name: "طاقة 10%", type: "energy", value: 10, color: "#4ecdc4" },
+            { name: "مفتاح 1", type: "key", value: 1, color: "#45b7d1" },
+            { name: "TWR 10", type: "twr", value: 10, color: "#96ceb4" },
+            { name: "طاقة 100%", type: "energy", value: 100, color: "#feca57" },
+            { name: "مفتاح 5", type: "key", value: 5, color: "#ff9ff3" },
+            { name: "دوران إضافي", type: "spin", value: 1, color: "#54a0ff" },
+            { name: "TWR 50", type: "twr", value: 50, color: "#5f27cd" },
+            { name: "طاقة 250%", type: "energy", value: 250, color: "#00d2d3" },
+            { name: "مفتاح 2", type: "key", value: 2, color: "#ff9f43" },
+            { name: "DOGS 100", type: "dogs", value: 100, color: "#10ac84" },
+            { name: "طاقة 30%", type: "energy", value: 30, color: "#ee5a24" }
+        ];
+
+        // حالة اللعبة
+        let gameState = {
+            tickets: 3,
+            adsWatched: 0,
+            totalAdsToday: 0,
+            lastAdDate: null,
+            isSpinning: false
+        };
+
+        // عناصر DOM
+        const wheel = document.getElementById('wheel');
+        const spinBtn = document.getElementById('spinBtn');
+        const ticketCount = document.getElementById('ticketCount');
+        const watchAdBtn = document.getElementById('watchAdBtn');
+        const bonusAdBtn = document.getElementById('bonusAdBtn');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const result = document.getElementById('result');
+        const rewardText = document.getElementById('rewardText');
+
+        // تحميل الحالة من localStorage
+        function loadGameState() {
+            const saved = localStorage.getItem('wheelGameState');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                // التحقق من أن اليوم لم يتغير
+                const today = new Date().toDateString();
+                if (parsed.lastAdDate === today) {
+                    gameState = parsed;
+                }
+            }
+            updateUI();
+        }
+
+        // حفظ الحالة في localStorage
+        function saveGameState() {
+            gameState.lastAdDate = new Date().toDateString();
+            localStorage.setItem('wheelGameState', JSON.stringify(gameState));
+        }
+
+        // تحديث واجهة المستخدم
+        function updateUI() {
+            ticketCount.textContent = gameState.tickets;
+            spinBtn.disabled = gameState.tickets <= 0 || gameState.isSpinning;
+            
+            // تحديث شريط التقدم
+            const progress = (gameState.adsWatched % 10) * 10;
+            progressBar.style.width = `${progress}%`;
+            
+            const remaining = 10 - (gameState.adsWatched % 10);
+            progressText.textContent = `اليوم: ${gameState.adsWatched % 10}/10 إعلان - ${remaining} إعلانات متبقية للتذكرة!`;
+            
+            // تحديث حالة أزرار الإعلانات
+            watchAdBtn.disabled = gameState.isSpinning;
+            bonusAdBtn.disabled = gameState.isSpinning;
+        }
+
+        // دوران العجلة
+        function spinWheel() {
+            if (gameState.tickets <= 0 || gameState.isSpinning) return;
+            
+            gameState.isSpinning = true;
+            gameState.tickets--;
+            updateUI();
+            
+            // اختيار جائزة عشوائية
+            const randomIndex = Math.floor(Math.random() * wheelSegments.length);
+            const winningSegment = wheelSegments[randomIndex];
+            
+            // حساب زمن الدوران
+            const extraSpins = 5 + Math.random() * 3;
+            const degrees = 360 * extraSpins + (randomIndex * 30);
+            
+            // تطبيق الدوران
+            wheel.style.transform = `rotate(${-degrees}deg)`;
+            wheel.classList.add('spinning');
+            
+            // عرض النتيجة بعد انتهاء الدوران
+            setTimeout(() => {
+                wheel.classList.remove('spinning');
+                showResult(winningSegment);
+                gameState.isSpinning = false;
+                updateUI();
+                saveGameState();
+            }, 3000);
+        }
+
+        // مشاهدة إعلان عادي
+        function watchAd() {
+            if (gameState.isSpinning) return;
+            
+            // محاكاة مشاهدة إعلان
+            simulateAdView('normal');
+        }
+
+        // مشاهدة إعلان المكافأة
+        function watchBonusAd() {
+            if (gameState.isSpinning) return;
+            
+            // محاكاة مشاهدة إعلان تسريع
+            simulateAdView('bonus');
+        }
+
+        // محاكاة مشاهدة إعلان
+        function simulateAdView(type) {
+            gameState.isSpinning = true;
+            updateUI();
+            
+            // عرض رسالة تحميل
+            const originalText = type === 'normal' ? watchAdBtn.textContent : bonusAdBtn.textContent;
+            const button = type === 'normal' ? watchAdBtn : bonusAdBtn;
+            
+            button.textContent = '⏳ جاري التحميل...';
+            button.disabled = true;
+            
+            // محاكاة مدة الإعلان
+            setTimeout(() => {
+                gameState.isSpinning = false;
+                gameState.adsWatched++;
+                gameState.totalAdsToday++;
+                
+                if (type === 'normal') {
+                    // كل 10 إعلانات تعطي تذكرة مجانية
+                    if (gameState.adsWatched % 10 === 0) {
+                        gameState.tickets++;
+                        showNotification('🎉 مبروك! حصلت على تذكرة مجانية!');
+                    } else {
+                        gameState.tickets++;
+                        showNotification('✅ +1 تذكرة! استمر في المشاهدة!');
+                    }
+                } else {
+                    // إعلان التسريع
+                    showNotification('⚡ تم تسريع صنع المفاتيح بنسبة 5%!');
+                }
+                
+                button.textContent = originalText;
+                updateUI();
+                saveGameState();
+                createConfetti();
+            }, 3000);
+        }
+
+        // عرض نتيجة الدوران
+        function showResult(segment) {
+            let rewardMessage = '';
+            
+            switch(segment.type) {
+                case 'energy':
+                    rewardMessage = `طاقة ${segment.value}% ⚡`;
+                    break;
+                case 'key':
+                    rewardMessage = `${segment.value} مفتاح 🔑`;
+                    break;
+                case 'twr':
+                    rewardMessage = `TWR ${segment.value} 🪙`;
+                    break;
+                case 'spin':
+                    rewardMessage = `${segment.value} دوران إضافي 🎡`;
+                    gameState.tickets += segment.value;
+                    break;
+                case 'dogs':
+                    rewardMessage = `DOGS ${segment.value} 🐕`;
+                    break;
+            }
+            
+            rewardText.textContent = rewardMessage;
+            result.classList.add('show');
+            createConfetti();
+        }
+
+        // الحصول على الجائزة
+        function claimReward() {
+            result.classList.remove('show');
+            showNotification('✅ تم إضافة الجائزة إلى رصيدك!');
+        }
+
+        // إنشاء تأثير الكونفيتي
+        function createConfetti() {
+            const colors = ['#ffd700', '#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4'];
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animation = `confetti ${2 + Math.random() * 3}s linear forwards`;
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => {
+                    confetti.remove();
+                }, 5000);
+            }
+        }
+
+        // عرض إشعار
+        function showNotification(message) {
+            // في التطبيق الحقيقي، يمكن استخدام Toast أو Alert
+            alert(message);
+        }
+
+        // التهيئة
+        document.addEventListener('DOMContentLoaded', () => {
+            loadGameState();
+            updateUI();
+        });
+    </script>
+</body>
+</html>
